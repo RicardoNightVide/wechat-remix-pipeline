@@ -1,0 +1,179 @@
+---
+name: wechat-remix-pipeline
+description: >-
+  把别人的公众号爆文「适配度判定→拆解→仿写→核验→重画配图→排版→推进草稿箱」的完整流水线。
+  用户发送 mp.weixin.qq.com 文章链接并说「仿写/学习这篇/照着写一篇」，或要求
+  「排版美化后推送到公众号草稿箱」时使用。开写前先判这篇是否值得仿（案例壁垒型不硬仿）；
+  内含抓文、核文献、配图后处理、HTML 排版、草稿管理、推送前自检脚本；写作口径走
+  doubao-wechat-writing，视觉走 doubao-creative-design，推送走 doubao-wechat-writing 官方接口脚本。
+---
+
+# 推文仿写流水线
+
+目标不是洗稿，而是**学到原文骨架再写一篇自己的**：结构可以像，事实必须真，配图必须重画。
+
+## 能力路由（别重复造轮子）
+
+| 环节 | 用什么 | 说明 |
+| --- | --- | --- |
+| 写作方法、五类文风、公众号运营口径 | `doubao-wechat-writing` | 主控写作 Skill，本流水线只负责把它接进流程 |
+| 配图生成 / 图生图 | `doubao-creative-design` 的图像规则 → `image_edit` | 科普信息图先读其 `references/infographic.md`，长图文参考 `social-long.md`；参考图进 `image_edit`，提示词按 grounding 与参考图规则写 |
+| 已有图片瘦身 / 抠图 / 清晰度评估 | `byted-mediakit-image` | `slim-image` 压体积、`probe-image-metadata` 查尺寸、`remove-image-background` 抠图；裁剪缩放仍用 PIL |
+| HTML 排版与浏览器截图验收 | `html` Skill 的 `shot.py` | 渲染截图、查控制台报错与裂图 |
+| 选题、标题日历、A/B 标题 | `doubao-headlines-calendar` | 系列选题规划时调用 |
+| 去 AI 味、口语化返工 | `doubao-human-signal` | 稿件被说"太假/太模板"时调用 |
+| 一稿多发、跨平台改写 | `doubao-multiplatform-rewrite` | 同一篇要同时出短视频脚本/微博等版本时调用 |
+| 拆骨架思维导图 | `processon-mindmap` | 原文结构复杂、章节多（≥7）时画一张再仿写 |
+| 正式成稿归档 | `lark-doc` | 正式稿先落一份飞书在线文档，再走推送 |
+| 联网检索、背景与数据补证 | 博查搜索 | 与 Crossref 核验互补；中文政策/数据/本土研究走这条并回权威原文 |
+| 扫描件 / 图片 OCR 备选 | `xparse-parse`、`camscanner-mcp` | docling 跑不动时的兜底 |
+| 仿写适配度判定 | `references/remix-fit-assessment.md` | 开写前闸门：五维度判 🟢/🟡/🔴，结论落 `fit.md` |
+| 合规红线与口径降级 | `references/compliance-tones.md` | 成稿前对照：相关≠因果、不绑性别、不承诺分数、去 AI 味清单 |
+| 选题库存档 | `references/topic-backlog.md` | 🟡/🔴 角度回写沉淀，满足补位条件后重启 |
+
+## 账号档案
+
+开工前先读 `references/account-profile.md`：定位、口吻、边界、视觉口径、固定栏目都在里面。
+档案里带 ⟨⟩ 的待确认项，首次跑通后补全；之后每篇直接复用，不再反复问。
+
+## 流水线
+
+**⓪ 素材侧：先判类型再选解析器**
+
+| 素材类型 | 用什么 | 说明 |
+| --- | --- | --- |
+| docx / pptx / xlsx / epub / 普通 HTML | `markitdown` | 纯 Python、秒级、无模型；`markitdown <文件> -o out.md` |
+| 复杂版式 PDF、扫描件、含表格图的 PDF | `docling` | 本机已装，模型已缓存，热启动约 7 秒/页 |
+| 公众号文章链接 | `fetch_article.py`（见 ①） | 保留 mmbiz 图片位置与下载 |
+| 抓取脚本失败的普通网页 | jina-reader 兜底 | 服务端渲染成 md，走本机代理：`curl -x http://127.0.0.1:7890 https://r.jina.ai/<原链接>`。**不本地安装**；内容会过第三方服务器，涉密/内部材料不要走这条 |
+
+markitdown 不处理 PDF（其 PDF 依赖在本机 Intel Mac 上编译不过，PDF 统一走 docling）。
+
+**⓪.5 仿写适配度判定（开写前闸门，不可跳过）**
+
+抓到原文后、拆骨架前，先读 `references/remix-fit-assessment.md`，按五个维度判档位，结论写进工作目录 `fit.md`：
+
+- 🟢 可仿写：概念/机制/综述型，案例仅举例，证据可核验 → 进 ①
+- 🟡 改造后可仿写：案例壁垒重，先选替代路径补位，评估成立后再写 → 交用户确认
+- 🔴 不建议仿写：抽掉一手案例后空壳、素材不可复刻、合规风险高 → 只留选题角度，不写整篇
+
+判定为 🟡/🔴 的，把可复用角度按 `references/topic-backlog.md` 字段回写存档，不直接丢弃。
+判定未出、用户未拍板前，不进入 ② 拆骨架。
+
+**① 抓文抓图**
+
+```bash
+python scripts/fetch_article.py "<文章链接>" <工作目录>
+```
+
+产出 `article.md`（`::img N` 占位符保留图片位置）、`article.json`、`images/imgNN.*`。
+读完正文后逐张 Read 原图，记下：配色、构图、有没有数据图、哪张是封面位。
+
+**② 拆骨架，不抄句子**
+
+写 `outline.md`：钩子、章节分工（机制/证据/方法/案例）、图表位、收尾方式；顺带列 2–3 个标题备选（可借 `doubao-headlines-calendar`）。
+仿写按功能位重写，句子必须自己造；原文大段文字不得整段搬运。
+
+**②.5 成稿合规与口吻自检**（写完正文、配图前过一遍 `references/compliance-tones.md` 清单）：
+事实出处、相关≠因果、不绑性别/群体、无分数疗效承诺、无真实个案搬运、产品露出 ≤1 处、长短句交替无空话词；被反馈"太假/太模板"时调 `doubao-human-signal` 返工。
+
+**③ 核验事实（不可跳过）**
+
+```bash
+python scripts/verify_refs.py --claims 稿件.md
+```
+
+- 命中：用 Crossref 返回的真实标题/作者/年份/DOI 写参考文献
+- 未命中：删除或降级为"有研究认为…"，不保留具体倍率和假期刊名
+- 倍率类结论优先换成机制描述；存疑数字在交付时列入待核项
+- 中文政策、统计、本土研究不进 Crossref，走博查搜索并回到权威原文；核不到同样降级
+- 核验口径与红线逐条对照 `references/compliance-tones.md`
+
+**④ 重画配图**
+
+0. 先读 `references/style-langmu.md`：配色/版式/插画分工/模块库/提示词底座/偏差清单都在里面；出图前对照偏差清单逐条核对。
+1. 原图先 `FileBatchUpload` 拿 URL，作为 `image_edit` 的参考图（参考图 ≤10 张，逐张说明用途）
+2. 提示词写"重画"而非"改字"：保持版式结构与配色语言，元素与文字全部重新绘制
+3. 竖版信息图 3:4，封面 2.35:1；每张单独请求
+4. **出图立刻下载到 `images/`**——生成结果 CDN 链接会过期
+5. 后处理：
+
+```bash
+python scripts/img_prep.py batch <images目录>       # 正文图：宽≤1080，<2MB
+python scripts/img_prep.py cover <原图> <cover.jpg> # 封面：1080×460 居中裁
+```
+
+清晰度存疑再用 mediakit `evaluate-image-quality`；需要抠图用 `remove-image-background`。
+
+**⑤ 排版**
+
+```bash
+python scripts/md2wechat_html.py <稿件.md> <preview.html> [zen|study_blue|minimal]
+```
+
+- `study_blue` 教育/脑科学默认；`zen` 认知/生活方式；`minimal` 观点评论
+- 公众号编辑器会剥离 `<style>` 与 class，**所有样式必须行内**
+- 需要金句卡、对照表等定制组件时手写 HTML 片段，图片写本地路径
+- 排版后截图验收：
+
+```bash
+python3 "<html Skill>/scripts/shot.py" <preview.html> <桌面.png>
+```
+
+**⑥ 自检 → 清理旧草稿 → 推送**
+
+```bash
+python scripts/verify_html.py <preview.html> [章节数]    # base64 残留 / 缺图 / 章节数
+python scripts/draft_admin.py list                       # 看现有草稿
+python scripts/draft_admin.py delete --title "旧稿标题"  # 先删旧版，避免堆草稿
+```
+
+推送用 `doubao-wechat-writing` 的官方脚本，不要自写接口：
+
+```bash
+python "<wechat-writing Skill>/scripts/wechat_mp_api_publish.py" create-draft --payload payload.json
+```
+
+`payload.json` 关键字段：
+
+```json
+{
+  "title": "标题（≤64 字，先跑 headlines-calendar 出 2–3 个备选）",
+  "author": "认知方舟脑科学",
+  "digest": "摘要 ≤54 字，不给会被自动截取",
+  "content_html": "<读取 preview.html 全文>",
+  "cover_path": "/abs/path/cover.jpg",
+  "need_open_comment": 1
+}
+```
+
+推完回读校验，把草稿预览链接交给用户。**正式发表必须用户明确确认**，脚本有 `confirm_publish` 闸门，不得绕过。
+
+## 环境与工具现状（本机 macOS，已踩过的坑）
+
+- **Python 虚拟环境**：`/Users/cooperqq/Doubao/venvs/office`（Python 3.12.16），流水线脚本一律用它的解释器；系统 `python3` 3.14 装不了 docling，不要用。
+- **命令行工具**：`~/.local/bin/docling`（PDF/扫描件）、`~/.local/bin/markitdown`（Office/HTML/epub→md，不处理 PDF）、`pandoc` 3.14。
+- **网络**：代理 `127.0.0.1:7890`（GitHub、raw、r.jina 需走）；PyPI、Crossref、`mp.weixin.qq.com`、`api.weixin.qq.com` 直连；HuggingFace 必须 `HF_ENDPOINT=https://hf-mirror.com`。
+- **已验证走不通**：r.jina.ai 直连超时；GitHub 直连超时；`markitdown[pdf]` 本机编译失败；系统 Python 3.14 装不了 docling；`html` Skill 的 `shot.py` 可能缺失，截图兜底用本机 Google Chrome 无头（`/Applications/Google Chrome.app/Contents/MacOS/Google Chrome --headless=new --screenshot`）。
+- **凭据**：AppID/AppSecret 存 `~/.config/doubao-wechat-writing/wechat-mp.json`（0600），不进稿件与脚本。
+
+## 前置条件
+
+1. **凭据**：`setup-local` 把 AppID/AppSecret 存到 `~/.config/doubao-wechat-writing/wechat-mp.json`，不进稿件、不进脚本
+2. **IP 白名单**：`curl -s https://ipinfo.io/ip` 查出口 IP，整段 `/24` 加白名单。报 `40164` 就是 IP 变了
+
+## 交付清单
+
+- 正文 Markdown、`images/` 配图目录、`cover.jpg`
+- 排版预览截图、草稿链接
+- 待核项清单（未核验的说法、存疑数据）
+- `fit.md` 适配度判定记录；🟡/🔴 角度已回写 `references/topic-backlog.md`
+- 多版本保留 `v1/ v2/`，不覆盖上一版
+
+## 常见坑
+
+- 抓文 302：脚本已带 UA；仍失败通常是文章被删或需登录态
+- mmbiz 图片必须带 `Referer: https://mp.weixin.qq.com/` 才给下载（脚本已带）
+- 微信正文支持 `<figure>`、`border-radius`，不支持外部 CSS 与 JS
+- 草稿 media_id 每次新建都变；换新稿前先删旧稿
+- 生成图链接会过期，落地后再进 HTML
