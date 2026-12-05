@@ -46,7 +46,7 @@ def generate(csv_path: Path) -> str:
             groups[(row["account"], row["platform"])].append({**row, **metrics})
     out = ["# 内容数据复盘", "", f"数据文件：`{csv_path.name}`", "", "> 按账号与平台分组；不同平台口径不直接横向排名，空值不当作 0。", ""]
     if not groups:
-        return "\\n".join(out + ["本次没有可统计记录。", ""])
+        return "\n".join(out + ["本次没有可统计记录。", ""])
     for (account, platform), rows in sorted(groups.items()):
         def total(key):
             values = [r.get(key) for r in rows]
