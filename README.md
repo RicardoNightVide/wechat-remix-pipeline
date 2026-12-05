@@ -8,20 +8,27 @@
 
 ```
 wechat-remix-pipeline/
-├── SKILL.md                      # 流水线主文档：环节路由、步骤、自检、常见坑
+├── SKILL.md
+├── CHANGELOG-V2.md
 ├── references/
-│   ├── account-profile.md        # 账号定位、口吻、边界、视觉口径
-│   ├── remix-fit-assessment.md   # 开写前仿写适配度判定（🟢/🟡/🔴 闸门）
-│   ├── compliance-tones.md       # 合规红线、口径降级、去 AI 味清单
-│   ├── style-langmu.md           # 配图风格模板（配色/版式/插画/模块库/提示词底座）
-│   └── topic-backlog.md          # 未仿写选题角度存档
+│   ├── account-profile.md             # V1 青少年档案（保留兼容）
+│   ├── account-profile-v2.md          # V2 多账号档案
+│   ├── remix-fit-assessment.md        # 原文适配度闸门
+│   ├── compliance-tones.md            # 写作合规
+│   ├── style-langmu.md                # 配图风格
+│   ├── topic-backlog.md               # 选题沉淀
+│   ├── topic-discovery.md             # 主动选题发现
+│   ├── senior-policy-verification.md  # 养老金/康养/适老化核验
+│   └── analytics-review.md            # 数据复盘口径
 └── scripts/
-    ├── fetch_article.py          # 抓公众号正文与配图
-    ├── verify_refs.py            # Crossref 文献核验
-    ├── md2wechat_html.py         # markdown → 内联样式 HTML
-    ├── img_prep.py               # 正文图压缩 / 封面 2.35:1 裁切
-    ├── verify_html.py            # 推送前 HTML 自检
-    └── draft_admin.py            # 草稿箱列出 / 删除
+    ├── fetch_article.py
+    ├── verify_refs.py
+    ├── md2wechat_html.py
+    ├── img_prep.py
+    ├── verify_html.py
+    ├── draft_admin.py
+    ├── analytics_report.py
+    └── sample_metrics.csv
 ```
 
 ## 安装
@@ -45,6 +52,18 @@ wechat-remix-pipeline/
 
 ## 迭代约定
 
-- 每次按指令改完：本地改稿 → 自检脚本/文档一致 → commit → push 到 `main`。
+- 每次按指令改完：在独立分支改稿 → 自检脚本/文档一致 → commit → PR；经审查后再合并。
 - 参考文件与脚本的口径变更，同步更新 `SKILL.md` 路由与本 README 目录结构。
 - 不在仓库内提交任何凭据、token、真实读者/学生个案信息。
+
+
+## V2.0 新增能力
+
+- 多账号：`youth_learning`、`senior_brain`、`senior_life`、`brain_science_general`。
+- 主动选题：见 `references/topic-discovery.md`，无需每次提供原文链接。
+- 养老金/康养/适老化核验：见 `references/senior-policy-verification.md`。
+- 数据复盘：见 `references/analytics-review.md`；使用 `python scripts/analytics_report.py metrics.csv report.md`。
+- 账号口径：见 `references/account-profile-v2.md`。原 `account-profile.md` 保留不覆盖。
+- 变更记录：`CHANGELOG-V2.md`。
+
+原有抓文、文献核验、配图、排版、HTML 自检、草稿箱管理功能保留。正式发布必须用户明确确认。
