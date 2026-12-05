@@ -185,7 +185,7 @@ python "<wechat-writing Skill>/scripts/wechat_mp_api_publish.py" create-draft --
 
 ## 账号路由（先于所有步骤）
 
-每次任务先读取 `references/account-profile.md`，确定 `account_id`：
+每次任务先读取 `references/account-profile-v2.md`，确定 `account_id`：
 - `youth_learning`：青少年学习力与家庭教育；
 - `senior_brain`：中老年脑健康与认知老化；
 - `senior_life`：养老金政策、养老服务/康养、适老化改造与养老用品、品质生活；
