@@ -49,8 +49,9 @@ def generate(csv_path: Path) -> str:
         return "\\n".join(out + ["本次没有可统计记录。", ""])
     for (account, platform), rows in sorted(groups.items()):
         def total(key):
-            values = [r.get(key) for r in rows if r.get(key) is not None]
-            return sum(values) if values else None
+            values = [r.get(key) for r in rows]
+            # Unknown values must not silently undercount group totals.
+            return None if not values or any(v is None for v in values) else sum(values)
         imp, reads = total("impressions"), total("reads")
         likes, comments, shares, favorites = (total(k) for k in ("likes", "comments", "shares", "favorites"))
         followers = total("new_followers")
@@ -73,7 +74,7 @@ def generate(csv_path: Path) -> str:
                 "2. 按账号自身历史基线比较，不跨平台排名。",
                 "3. 样本不足只记录观察，不下确定结论。",
                 "4. 将脱敏后的高频评论问题回流选题池。", ""])
-    return "\\n".join(out)
+    return "\n".join(out)
 
 
 def main() -> None:
