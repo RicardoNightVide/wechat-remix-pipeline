@@ -8,20 +8,27 @@
 
 ```
 wechat-remix-pipeline/
-├── SKILL.md                      # 流水线主文档：环节路由、步骤、自检、常见坑
+├── SKILL.md
+├── CHANGELOG-V2.md
 ├── references/
-│   ├── account-profile.md        # 账号定位、口吻、边界、视觉口径
-│   ├── remix-fit-assessment.md   # 开写前仿写适配度判定（🟢/🟡/🔴 闸门）
-│   ├── compliance-tones.md       # 合规红线、口径降级、去 AI 味清单
-│   ├── style-langmu.md           # 配图风格模板（配色/版式/插画/模块库/提示词底座）
-│   └── topic-backlog.md          # 未仿写选题角度存档
+│   ├── account-profile.md             # V1 青少年档案（保留兼容）
+│   ├── account-profile-v2.md          # V2 多账号档案
+│   ├── remix-fit-assessment.md        # 原文适配度闸门
+│   ├── compliance-tones.md            # 写作合规
+│   ├── style-langmu.md                # 配图风格
+│   ├── topic-backlog.md               # 选题沉淀
+│   ├── topic-discovery.md             # 主动选题发现
+│   ├── senior-policy-verification.md  # 养老金/康养/适老化核验
+│   └── analytics-review.md            # 数据复盘口径
 └── scripts/
-    ├── fetch_article.py          # 抓公众号正文与配图
-    ├── verify_refs.py            # Crossref 文献核验
-    ├── md2wechat_html.py         # markdown → 内联样式 HTML
-    ├── img_prep.py               # 正文图压缩 / 封面 2.35:1 裁切
-    ├── verify_html.py            # 推送前 HTML 自检
-    └── draft_admin.py            # 草稿箱列出 / 删除
+    ├── fetch_article.py
+    ├── verify_refs.py
+    ├── md2wechat_html.py
+    ├── img_prep.py
+    ├── verify_html.py
+    ├── draft_admin.py
+    ├── analytics_report.py
+    └── sample_metrics.csv
 ```
 
 ## 安装
