@@ -48,3 +48,15 @@ wechat-remix-pipeline/
 - 每次按指令改完：本地改稿 → 自检脚本/文档一致 → commit → push 到 `main`。
 - 参考文件与脚本的口径变更，同步更新 `SKILL.md` 路由与本 README 目录结构。
 - 不在仓库内提交任何凭据、token、真实读者/学生个案信息。
+
+
+## V2.0 新增能力
+
+- 多账号：`youth_learning`、`senior_brain`、`senior_life`、`brain_science_general`。
+- 主动选题：见 `references/topic-discovery.md`，无需每次提供原文链接。
+- 养老金/康养/适老化核验：见 `references/senior-policy-verification.md`。
+- 数据复盘：见 `references/analytics-review.md`；使用 `python scripts/analytics_report.py metrics.csv report.md`。
+- 账号口径：见 `references/account-profile-v2.md`。原 `account-profile.md` 保留不覆盖。
+- 变更记录：`CHANGELOG-V2.md`。
+
+原有抓文、文献核验、配图、排版、HTML 自检、草稿箱管理功能保留。正式发布必须用户明确确认。
