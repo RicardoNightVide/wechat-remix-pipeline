@@ -154,10 +154,11 @@ python "<wechat-writing Skill>/scripts/wechat_mp_api_publish.py" create-draft --
 - PDF/扫描件使用当前环境可用的文档解析工具；解析失败时标注未解析部分，不得脑补。
 - 公众号凭据仅存官方工具要求的本机安全配置目录，不进入仓库、稿件或日志；不得在文档中记录真实密钥。
 
-## 前置条件
+## 前置条件（按任务类型启用）
 
-1. **凭据**：`setup-local` 把 AppID/AppSecret 存到 `~/.config/doubao-wechat-writing/wechat-mp.json`，不进稿件、不进脚本
-2. **IP 白名单**：`curl -s https://ipinfo.io/ip` 查出口 IP，整段 `/24` 加白名单。报 `40164` 就是 IP 变了
+- 研究、写作、配图和排版不需要公众号 AppID/AppSecret，也不需要配置微信 IP 白名单。
+- 只有在用户明确要求连接公众号草稿箱、且所用官方工具要求公众号接口凭据时，才按该工具的本地配置说明设置凭据与 IP 白名单。
+- 凭据不得写入仓库、提示词、稿件或日志；若用户未完成授权配置，只交付排版文件，不尝试调用公众号接口。
 
 ## 交付清单
 
