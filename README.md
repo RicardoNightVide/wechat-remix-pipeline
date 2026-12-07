@@ -23,7 +23,13 @@ wechat-remix-pipeline/
 │   ├── research-workflow-v2.1.md
 │   ├── deep-writing-system.md
 │   ├── writing-review-checklist.md
-│   └── mainland-network-compatibility.md
+│   ├── mainland-network-compatibility.md
+│   ├── persona-positioning.md
+│   ├── persona-voice-guide.md
+│   ├── expert-experience-library.md
+│   ├── persona-content-strategy.md
+│   ├── consultation-conversion.md
+│   └── persona-review-checklist.md
 └── scripts/
     ├── fetch_article.py
     ├── verify_refs.py
