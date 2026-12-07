@@ -77,17 +77,15 @@ python scripts/fetch_article.py "<文章链接>" <工作目录>
 **②.5 成稿合规与口吻自检**（写完正文、配图前过一遍 `references/compliance-tones.md` 清单）：
 事实出处、相关≠因果、不绑性别/群体、无分数疗效承诺、无真实个案搬运、产品露出 ≤1 处、长短句交替无空话词；被反馈"太假/太模板"时调 `doubao-human-signal` 返工。
 
-**③ 核验事实（不可跳过）**
+**③ 核验事实（不可跳过；Crossref 仅作可选元数据辅助）**
 
-```bash
-python scripts/verify_refs.py --claims 稿件.md
-```
+如当前网络可访问，可运行 verify_refs.py 获取候选书目元数据；它不是论点核验工具，也不是必需依赖。
 
-- 命中：用 Crossref 返回的真实标题/作者/年份/DOI 写参考文献
-- 未命中：删除或降级为"有研究认为…"，不保留具体倍率和假期刊名
-- 倍率类结论优先换成机制描述；存疑数字在交付时列入待核项
-- 中文政策、统计、本土研究不进 Crossref，走博查搜索并回到权威原文；核不到同样降级
-- 核验口径与红线逐条对照 `references/compliance-tones.md`
+- 命中只表示存在一个可能的书目候选，必须回到原始论文页面/全文核对题名、作者、年份和 DOI。
+- 未命中或服务不可访问不代表研究不存在；改用大陆可访问的期刊官网、机构库或用户合法提供的文献核验，并记录降级状态。
+- 是否支持正文论点，必须逐条在 claim_matrix.csv 记录原始证据位置、研究对象/设计、支持程度和局限；Crossref 不证明论点成立，也不评价研究质量。
+- 中文政策、统计和本土研究必须回到政府/主管部门/原始发布机构来源核验。
+- 核验口径与红线逐条对照 references/compliance-tones.md。
 
 **④ 重画配图**
 
@@ -149,13 +147,12 @@ python "<wechat-writing Skill>/scripts/wechat_mp_api_publish.py" create-draft --
 
 推完回读校验，把草稿预览链接交给用户。**正式发表必须用户明确确认**，脚本有 `confirm_publish` 闸门，不得绕过。
 
-## 环境与工具现状（本机 macOS，已踩过的坑）
+## 环境与工具配置（按当前设备实际情况填写，不是通用前置条件）
 
-- **Python 虚拟环境**：`/Users/cooperqq/Doubao/venvs/office`（Python 3.12.16），流水线脚本一律用它的解释器；系统 `python3` 3.14 装不了 docling，不要用。
-- **命令行工具**：`~/.local/bin/docling`（PDF/扫描件）、`~/.local/bin/markitdown`（Office/HTML/epub→md，不处理 PDF）、`pandoc` 3.14。
-- **网络**：代理 `127.0.0.1:7890`（GitHub、raw、r.jina 需走）；PyPI、Crossref、`mp.weixin.qq.com`、`api.weixin.qq.com` 直连；HuggingFace 必须 `HF_ENDPOINT=https://hf-mirror.com`。
-- **已验证走不通**：r.jina.ai 直连超时；GitHub 直连超时；`markitdown[pdf]` 本机编译失败；系统 Python 3.14 装不了 docling；`html` Skill 的 `shot.py` 可能缺失，截图兜底用本机 Google Chrome 无头（`/Applications/Google Chrome.app/Contents/MacOS/Google Chrome --headless=new --screenshot`）。
-- **凭据**：AppID/AppSecret 存 `~/.config/doubao-wechat-writing/wechat-mp.json`（0600），不进稿件与脚本。
+- 本机脚本需要 Python 3；具体版本、虚拟环境、解析器路径由部署者在本机记录并验证，不在 Skill 中写死用户目录。
+- 搜索优先使用豆包工作台在当前大陆网络下实际可用的浏览器/搜索能力；海外数据库、代理、Jina Reader 均为可选项，不可用时走合规降级。
+- PDF/扫描件使用当前环境可用的文档解析工具；解析失败时标注未解析部分，不得脑补。
+- 公众号凭据仅存官方工具要求的本机安全配置目录，不进入仓库、稿件或日志；不得在文档中记录真实密钥。
 
 ## 前置条件
 
@@ -183,16 +180,14 @@ python "<wechat-writing Skill>/scripts/wechat_mp_api_publish.py" create-draft --
 
 # V2.0 多账号主动运营扩展（必须执行）
 
-## 账号路由（先于所有步骤）
+## 人设与账号路由（先于所有步骤）
 
-每次任务先读取 `references/account-profile-v2.md`，确定 `account_id`：
-- `youth_learning`：青少年学习力与家庭教育；
-- `senior_brain`：中老年脑健康与认知老化；
-- `senior_life`：养老金政策、养老服务/康养、适老化改造与养老用品、品质生活；
-- `brain_science_general`：跨年龄脑科学科普。
-
-若用户未指定账号，依据选题自动建议账号并说明理由；跨账号选题应拆分不同稿件，不得简单复制同一篇。具体口径见 `references/account-profile-v2.md`。
-
+每次任务先读取 references/persona-positioning.md、references/persona-voice-guide.md 和 references/account-profile-v2.md。
+- youth_learning：青少年个人专家型账号，以脑科学、教育研究和团队专业支持为依据；不得虚构个人履历、从业年限、资质或一线服务经历。
+- senior_life：中老年机构专业型账号，以认知方舟的养老政策研究、康养/适老化资料和团队专业支持为依据；不得虚构机构资历、专家背书、项目或服务能力。
+- senior_brain：中老年脑健康专题；沿用机构身份时必须保持健康科普边界。
+- brain_science_general：跨年龄脑科学科普，不自动套用个人专家或机构服务人设。
+若用户未指定账号，依据主题建议账号并说明理由；跨账号内容必须分别调整读者、视角和 CTA，不得复制同一篇。
 ## 主动选题模式（无需用户提供原文链接）
 
 当用户说“找选题/本周选题/主动选题/给我选题”或未提供文章链接但希望创作时：
