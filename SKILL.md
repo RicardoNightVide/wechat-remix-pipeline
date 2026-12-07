@@ -33,7 +33,7 @@ description: >-
 
 ## 账号档案
 
-开工前先读 `references/account-profile.md`：定位、口吻、边界、视觉口径、固定栏目都在里面。
+开工前读取 `references/account-profile-v2.md`、`references/persona-positioning.md` 和 `references/persona-voice-guide.md`：定位、口吻、边界、视觉口径、固定栏目都在里面。
 档案里带 ⟨⟩ 的待确认项，首次跑通后补全；之后每篇直接复用，不再反复问。
 
 ## 流水线
@@ -123,7 +123,7 @@ python3 "<html Skill>/scripts/shot.py" <preview.html> <桌面.png>
 ```bash
 python scripts/verify_html.py <preview.html> [章节数]    # base64 残留 / 缺图 / 章节数
 python scripts/draft_admin.py list                       # 看现有草稿
-python scripts/draft_admin.py delete --title "旧稿标题"  # 先删旧版，避免堆草稿
+python scripts/draft_admin.py delete --title "旧稿完整标题" --yes  # 唯一精确匹配并经确认后才删除
 ```
 
 推送用 `doubao-wechat-writing` 的官方脚本，不要自写接口：
