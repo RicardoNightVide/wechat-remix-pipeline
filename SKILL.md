@@ -267,3 +267,17 @@ V2.0 不删除原有“抓文→适配度→拆解→核验→重画配图→HTM
 - `review_report.md`
 
 原有抓文、图片、排版、草稿箱与发布确认安全闸门保持不变。
+
+# V2.1 专家型人设与咨询承接（必须执行）
+
+写作前读取 references/persona-positioning.md、references/persona-voice-guide.md、references/expert-experience-library.md、references/persona-content-strategy.md、references/consultation-conversion.md 和 references/persona-review-checklist.md。
+
+## 本次确认的人设配置
+- 青少年公众号：个人专家型表达，专业依据为脑科学研究、教育研究和团队专业支持；默认账号 youth_learning。建议定位为“青少年成长与家庭教育问题研究者/脑科学与学习力科普作者”，不得写成未经证实的数十年一线问题解决师。
+- 中老年公众号：认知方舟机构专业型表达，专业依据为养老政策研究、康养/适老化资料和团队专业支持；默认 senior_life，脑健康专题可用 senior_brain。不得虚构机构年限、项目数量、专家背书、服务案例或资质。
+- 若用户后续确认真实姓名、履历、证书或服务能力，才可将其写入人设素材库；未确认一律使用中性介绍。
+
+## 私信承接
+默认路径为“文章提供价值 → 自愿私信 → 澄清需求 → 判断服务范围 → 介绍真实服务或合适转介”。CTA 应与文章主题相关，不强制每篇都设置；不得制造焦虑、承诺效果或暗示免费诊断。不得收集无关敏感信息，未经同意不得转发私信或公开读者故事。
+
+正文完成后，除研究审稿清单外，还必须通过 persona-review-checklist.md。身份、资质、案例、服务能力不实，或医疗/政策承诺、商业关系未披露、隐私处理不当时，禁止进入草稿箱。
