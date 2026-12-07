@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""文献核验：把稿件里引用的文献/数据说法拿到 Crossref 上核对真伪。
+"""书目元数据辅助检索：从 Crossref 检索可能匹配的文献记录。命中不证明论文支持正文论点，也不评价研究质量；未命中不代表研究不存在。必须回到原始来源核对。
 
 用法:
     python verify_refs.py refs.txt            # 每行一条，如 "Roediger & Karpicke 2006 testing effect"
     python verify_refs.py --claims 稿件.md    # 自动抽取带 年/《》/et al. 的引用句
 
 输出:
-    命中 → 标题、作者、年份、期刊、DOI（可直接写进文末参考文献）
-    未命中 → NOT FOUND，提示该引用需换成可核查来源或降级为"有研究认为"
+    命中 → 候选书目元数据（回到原始来源核对后才能引用）
+    未命中 → NO CANDIDATE；不代表文献不存在，需改用其他来源核验
 """
 from __future__ import annotations
 
@@ -89,14 +89,14 @@ def main() -> None:
         print(f"\n· 待核: {t[:70]}")
         if not best or not best["title"] or relevance(t, best) < 0.34:
             bad += 1
-            print("  ❌ NOT FOUND — 该说法无可核查来源，建议改写或删除")
+            print("  ⚠ NO CANDIDATE — Crossref 未返回候选；不代表研究不存在，请改用原始来源核验")
             if best and best["title"]:
                 print(f"     （最相近的是「{best['title'][:50]}」，与说法不符）")
             continue
-        print(f"  ✅ {best['title'][:80]}")
+        print(f"  ⚠ 候选元数据（非论点核验结果）：{best['title'][:80]}")
         print(f"     {best['authors']} · {best['year']} · {best['journal'][:50]}")
         print(f"     https://doi.org/{best['doi']}")
-    print(f"\n共 {len(terms)} 条，未命中 {bad} 条。")
+    print(f"\n共 {len(terms)} 条，未找到候选 {bad} 条。此脚本不验证论点支持程度；请逐条核对 claim_matrix.csv 与原始证据。")
 
 
 if __name__ == "__main__":

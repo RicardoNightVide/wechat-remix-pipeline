@@ -8,8 +8,8 @@
 
 用法:
     python draft_admin.py list
-    python draft_admin.py delete --media-id <media_id>
-    python draft_admin.py delete --title "关键词"
+    python draft_admin.py delete --media-id <media_id> --yes
+    python draft_admin.py delete --title "完整标题" --yes
 """
 from __future__ import annotations
 
@@ -57,6 +57,7 @@ def main() -> None:
     dp = sub.add_parser("delete")
     dp.add_argument("--media-id")
     dp.add_argument("--title")
+    dp.add_argument("--yes", action="store_true", help="确认执行删除；不传入时仅预览目标并退出")
     args = ap.parse_args()
 
     token = _token()
@@ -70,14 +71,18 @@ def main() -> None:
 
     target_id = args.media_id
     if not target_id and args.title:
-        for r in list_drafts(token):
-            if args.title in (r["title"] or ""):
-                target_id = r["media_id"]
-                break
-        if not target_id:
-            sys.exit(f"草稿标题含「{args.title}」的未找到")
+        matches = [r for r in list_drafts(token) if args.title == (r["title"] or "")]
+        if len(matches) != 1:
+            if not matches:
+                sys.exit(f"未找到标题完全匹配「{args.title}」的草稿")
+            sys.exit(f"存在 {len(matches)} 个同名草稿；请先使用 list 确认 media_id，再显式指定 --media-id")
+        target_id = matches[0]["media_id"]
     if not target_id:
         sys.exit("delete 需要 --media-id 或 --title")
+    if not args.yes:
+        print(f"待删除草稿 media_id：{target_id}")
+        print("当前为预览模式，未执行删除。确认目标无误后重新运行并添加 --yes。")
+        return
     delete(token, target_id)
 
 

@@ -33,7 +33,7 @@ description: >-
 
 ## 账号档案
 
-开工前先读 `references/account-profile.md`：定位、口吻、边界、视觉口径、固定栏目都在里面。
+开工前读取 `references/account-profile-v2.md`、`references/persona-positioning.md` 和 `references/persona-voice-guide.md`：定位、口吻、边界、视觉口径、固定栏目都在里面。
 档案里带 ⟨⟩ 的待确认项，首次跑通后补全；之后每篇直接复用，不再反复问。
 
 ## 流水线
@@ -42,12 +42,12 @@ description: >-
 
 | 素材类型 | 用什么 | 说明 |
 | --- | --- | --- |
-| docx / pptx / xlsx / epub / 普通 HTML | `markitdown` | 纯 Python、秒级、无模型；`markitdown <文件> -o out.md` |
-| 复杂版式 PDF、扫描件、含表格图的 PDF | `docling` | 本机已装，模型已缓存，热启动约 7 秒/页 |
+| docx / pptx / xlsx / epub / 普通 HTML | 当前环境可用的文档解析工具（如 markitdown） | 先确认工具已安装、版本可用，再解析；不可用时改用豆包文件读取能力或其他已验证工具 |
+| 复杂版式 PDF、扫描件、含表格图的 PDF | 当前环境可用的 PDF/OCR 工具（如 Docling） | 先检查文本层、表格和图片；工具未安装或解析失败时如实记录，不假设模型已缓存 |
 | 公众号文章链接 | `fetch_article.py`（见 ①） | 保留 mmbiz 图片位置与下载 |
-| 抓取脚本失败的普通网页 | jina-reader 兜底 | 服务端渲染成 md，走本机代理：`curl -x http://127.0.0.1:7890 https://r.jina.ai/<原链接>`。**不本地安装**；内容会过第三方服务器，涉密/内部材料不要走这条 |
+| 抓取脚本失败的普通网页 | 当前可访问的浏览器/网页读取工具 | 先尝试豆包当前可用的网页读取能力；第三方解析服务仅在用户环境已配置、内容适合外发且可访问时作为可选项，不得写死代理、端口或服务地址 |
 
-markitdown 不处理 PDF（其 PDF 依赖在本机 Intel Mac 上编译不过，PDF 统一走 docling）。
+解析工具不是 Skill 的通用前置条件。不得假设用户已安装 Docling、已缓存模型或具备固定代理；每次运行记录实际工具和失败状态。
 
 **⓪.5 仿写适配度判定（开写前闸门，不可跳过）**
 
@@ -77,17 +77,15 @@ python scripts/fetch_article.py "<文章链接>" <工作目录>
 **②.5 成稿合规与口吻自检**（写完正文、配图前过一遍 `references/compliance-tones.md` 清单）：
 事实出处、相关≠因果、不绑性别/群体、无分数疗效承诺、无真实个案搬运、产品露出 ≤1 处、长短句交替无空话词；被反馈"太假/太模板"时调 `doubao-human-signal` 返工。
 
-**③ 核验事实（不可跳过）**
+**③ 核验事实（不可跳过；Crossref 仅作可选元数据辅助）**
 
-```bash
-python scripts/verify_refs.py --claims 稿件.md
-```
+如当前网络可访问，可运行 verify_refs.py 获取候选书目元数据；它不是论点核验工具，也不是必需依赖。
 
-- 命中：用 Crossref 返回的真实标题/作者/年份/DOI 写参考文献
-- 未命中：删除或降级为"有研究认为…"，不保留具体倍率和假期刊名
-- 倍率类结论优先换成机制描述；存疑数字在交付时列入待核项
-- 中文政策、统计、本土研究不进 Crossref，走博查搜索并回到权威原文；核不到同样降级
-- 核验口径与红线逐条对照 `references/compliance-tones.md`
+- 命中只表示存在一个可能的书目候选，必须回到原始论文页面/全文核对题名、作者、年份和 DOI。
+- 未命中或服务不可访问不代表研究不存在；改用大陆可访问的期刊官网、机构库或用户合法提供的文献核验，并记录降级状态。
+- 是否支持正文论点，必须逐条在 claim_matrix.csv 记录原始证据位置、研究对象/设计、支持程度和局限；Crossref 不证明论点成立，也不评价研究质量。
+- 中文政策、统计和本土研究必须回到政府/主管部门/原始发布机构来源核验。
+- 核验口径与红线逐条对照 references/compliance-tones.md。
 
 **④ 重画配图**
 
@@ -125,7 +123,7 @@ python3 "<html Skill>/scripts/shot.py" <preview.html> <桌面.png>
 ```bash
 python scripts/verify_html.py <preview.html> [章节数]    # base64 残留 / 缺图 / 章节数
 python scripts/draft_admin.py list                       # 看现有草稿
-python scripts/draft_admin.py delete --title "旧稿标题"  # 先删旧版，避免堆草稿
+python scripts/draft_admin.py delete --title "旧稿完整标题" --yes  # 唯一精确匹配并经确认后才删除
 ```
 
 推送用 `doubao-wechat-writing` 的官方脚本，不要自写接口：
@@ -149,18 +147,18 @@ python "<wechat-writing Skill>/scripts/wechat_mp_api_publish.py" create-draft --
 
 推完回读校验，把草稿预览链接交给用户。**正式发表必须用户明确确认**，脚本有 `confirm_publish` 闸门，不得绕过。
 
-## 环境与工具现状（本机 macOS，已踩过的坑）
+## 环境与工具配置（按当前设备实际情况填写，不是通用前置条件）
 
-- **Python 虚拟环境**：`/Users/cooperqq/Doubao/venvs/office`（Python 3.12.16），流水线脚本一律用它的解释器；系统 `python3` 3.14 装不了 docling，不要用。
-- **命令行工具**：`~/.local/bin/docling`（PDF/扫描件）、`~/.local/bin/markitdown`（Office/HTML/epub→md，不处理 PDF）、`pandoc` 3.14。
-- **网络**：代理 `127.0.0.1:7890`（GitHub、raw、r.jina 需走）；PyPI、Crossref、`mp.weixin.qq.com`、`api.weixin.qq.com` 直连；HuggingFace 必须 `HF_ENDPOINT=https://hf-mirror.com`。
-- **已验证走不通**：r.jina.ai 直连超时；GitHub 直连超时；`markitdown[pdf]` 本机编译失败；系统 Python 3.14 装不了 docling；`html` Skill 的 `shot.py` 可能缺失，截图兜底用本机 Google Chrome 无头（`/Applications/Google Chrome.app/Contents/MacOS/Google Chrome --headless=new --screenshot`）。
-- **凭据**：AppID/AppSecret 存 `~/.config/doubao-wechat-writing/wechat-mp.json`（0600），不进稿件与脚本。
+- 本机脚本需要 Python 3；具体版本、虚拟环境、解析器路径由部署者在本机记录并验证，不在 Skill 中写死用户目录。
+- 搜索优先使用豆包工作台在当前大陆网络下实际可用的浏览器/搜索能力；海外数据库、代理、Jina Reader 均为可选项，不可用时走合规降级。
+- PDF/扫描件使用当前环境可用的文档解析工具；解析失败时标注未解析部分，不得脑补。
+- 公众号凭据仅存官方工具要求的本机安全配置目录，不进入仓库、稿件或日志；不得在文档中记录真实密钥。
 
-## 前置条件
+## 前置条件（按任务类型启用）
 
-1. **凭据**：`setup-local` 把 AppID/AppSecret 存到 `~/.config/doubao-wechat-writing/wechat-mp.json`，不进稿件、不进脚本
-2. **IP 白名单**：`curl -s https://ipinfo.io/ip` 查出口 IP，整段 `/24` 加白名单。报 `40164` 就是 IP 变了
+- 研究、写作、配图和排版不需要公众号 AppID/AppSecret，也不需要配置微信 IP 白名单。
+- 只有在用户明确要求连接公众号草稿箱、且所用官方工具要求公众号接口凭据时，才按该工具的本地配置说明设置凭据与 IP 白名单。
+- 凭据不得写入仓库、提示词、稿件或日志；若用户未完成授权配置，只交付排版文件，不尝试调用公众号接口。
 
 ## 交付清单
 
@@ -183,16 +181,14 @@ python "<wechat-writing Skill>/scripts/wechat_mp_api_publish.py" create-draft --
 
 # V2.0 多账号主动运营扩展（必须执行）
 
-## 账号路由（先于所有步骤）
+## 人设与账号路由（先于所有步骤）
 
-每次任务先读取 `references/account-profile-v2.md`，确定 `account_id`：
-- `youth_learning`：青少年学习力与家庭教育；
-- `senior_brain`：中老年脑健康与认知老化；
-- `senior_life`：养老金政策、养老服务/康养、适老化改造与养老用品、品质生活；
-- `brain_science_general`：跨年龄脑科学科普。
-
-若用户未指定账号，依据选题自动建议账号并说明理由；跨账号选题应拆分不同稿件，不得简单复制同一篇。具体口径见 `references/account-profile-v2.md`。
-
+每次任务先读取 references/persona-positioning.md、references/persona-voice-guide.md 和 references/account-profile-v2.md。
+- youth_learning：青少年个人专家型账号，以脑科学、教育研究和团队专业支持为依据；不得虚构个人履历、从业年限、资质或一线服务经历。
+- senior_life：中老年机构专业型账号，以认知方舟的养老政策研究、康养/适老化资料和团队专业支持为依据；不得虚构机构资历、专家背书、项目或服务能力。
+- senior_brain：中老年脑健康专题；沿用机构身份时必须保持健康科普边界。
+- brain_science_general：跨年龄脑科学科普，不自动套用个人专家或机构服务人设。
+若用户未指定账号，依据主题建议账号并说明理由；跨账号内容必须分别调整读者、视角和 CTA，不得复制同一篇。
 ## 主动选题模式（无需用户提供原文链接）
 
 当用户说“找选题/本周选题/主动选题/给我选题”或未提供文章链接但希望创作时：
@@ -229,3 +225,60 @@ V2.0 不删除原有“抓文→适配度→拆解→核验→重画配图→HTM
 
 草稿创建、删除、正式发布均保持原有安全闸门。不得自动正式发布；必须由用户明确确认。删除旧草稿前先列出匹配项并取得用户确认。任何凭据、token、读者个人信息、未成年人可识别信息不得写入仓库。
 
+
+
+
+# V2.1 深度研究与写作增强（必须执行）
+
+## 工作平台与网络策略
+豆包为默认执行平台。每次运行先读 `references/mainland-network-compatibility.md`。核心流程不得依赖海外模型 API 或海外数据库可用性；国内可访问官方来源、期刊/机构公开资源和用户合法提供的文献优先。无法访问必须记录，不得伪称检索成功。Skill 只定义工作流，不保证豆包账号已具备某项搜索/浏览器/本地文件权限。
+
+## 深度研究闸门（写作前强制）
+1. 读取 `references/research-workflow-v2.1.md`。
+2. 对原文/资料进行深度解析，建立 `source_analysis.md`，包括论证结构、数据、术语、研究设计、证据链、疑点和读者价值。
+3. 建立 `claim_matrix.csv`，将每个独立数字、事实和推论拆成可核验的原子主张。
+4. 先大陆优先检索：政府主管部门、国内期刊/大学/科研机构公开资源、统计部门及用户提供的合法文献；海外公开数据库仅作可选补充。
+5. 对关键主张评价研究设计、样本、随访、结局、效应量、局限和适用边界。Crossref 只核元数据，不代表研究质量。
+6. 生成 `search_log.md` 和 `research_report.md`。区分全文已读、仅摘要、仅元数据、无法访问；记录检索日期和检索式。
+7. 研究报告完成前不得进入正式写作。高风险医疗/药物/诊断和政策待遇/资格/机构资质设置人工或专家复核闸门。
+
+可用 `python scripts/init_research_run.py <目录> --account <account_id>` 初始化研究资料夹。该脚本只创建空白模板，不联网、不生成证据、不代表研究完成。
+
+## 深度写作模块（必须执行）
+写作前读取 `references/deep-writing-system.md`，并完成 `editorial_brief.md`：明确目标读者、表层/深层问题、中心论点、知识增量、关键证据、叙事张力、读者行动和不写内容。再选择合适的论证结构，不强制总分总。
+
+文章必须具备：概念澄清、机制解释、证据辨析、多层视角（仅在相关时）、合理反方/替代解释、现实转译。每一章节承担独立论证功能；避免术语堆砌、空洞鸡汤、重复观点、伪造案例和夸张标题。深度来自解释与论证，不来自无必要的篇幅。
+
+青少年文章须综合考虑认知发展、睡眠、压力、动机、教学设计和家庭/学校环境；不承诺提分、不诊断。中老年脑健康文章须区分正常老化、风险因素、症状与诊断；不承诺预防/逆转/治愈。政策养老文章按原有政策核验规范执行。
+
+## 编辑审稿闸门
+正文完成后读取 `references/writing-review-checklist.md`，输出 `review_report.md`。审查立意、论证结构、证据映射、研究局限、语言表达、账号专属风险。核心事实无来源、引用不支持论点、高风险事项未复核、虚构案例或侵权搬运时，禁止进入公众号草稿。
+
+## 修改闭环与最终版本闸门（必须执行）
+每次审稿后必须读取 `references/revision-control-and-acceptance.md`。为每条审查意见分配唯一 issue_id，写入 `issue_register.csv`；正文每次修改另存为 `draft_v2.md`、`draft_v3.md` 等，不覆盖旧版。标记“已修复”必须提供最终版本中的段落/句子定位和对应 claim_id（适用时）。完成修改后，必须重新读取最终版正文、论点矩阵、参考文献和全部审查意见，重新审稿；不得沿用旧版“通过”结论。任一 P0 阻断项未关闭，或最终版与审查报告不是同一版本，禁止进入草稿箱。
+
+## 每篇文章交付目录新增
+- `source_analysis.md`
+- `claim_matrix.csv`
+- `search_log.md`
+- `research_report.md`
+- `editorial_brief.md`
+- `review_report.md`
+- `issue_register.csv`：审查意见编号、严重级别、修复状态和最终定位
+- `final_acceptance.md`：绑定最终 draft 版本的复审结论
+
+原有抓文、图片、排版、草稿箱与发布确认安全闸门保持不变。
+
+# V2.1 专家型人设与咨询承接（必须执行）
+
+写作前读取 references/persona-positioning.md、references/persona-voice-guide.md、references/expert-experience-library.md、references/persona-content-strategy.md、references/consultation-conversion.md 和 references/persona-review-checklist.md。
+
+## 本次确认的人设配置
+- 青少年公众号：个人专家型表达，专业依据为脑科学研究、教育研究和团队专业支持；默认账号 youth_learning。建议定位为“青少年成长与家庭教育问题研究者/脑科学与学习力科普作者”，不得写成未经证实的数十年一线问题解决师。
+- 中老年公众号：认知方舟机构专业型表达，专业依据为养老政策研究、康养/适老化资料和团队专业支持；默认 senior_life，脑健康专题可用 senior_brain。不得虚构机构年限、项目数量、专家背书、服务案例或资质。
+- 若用户后续确认真实姓名、履历、证书或服务能力，才可将其写入人设素材库；未确认一律使用中性介绍。
+
+## 私信承接
+默认路径为“文章提供价值 → 自愿私信 → 澄清需求 → 判断服务范围 → 介绍真实服务或合适转介”。CTA 应与文章主题相关，不强制每篇都设置；不得制造焦虑、承诺效果或暗示免费诊断。不得收集无关敏感信息，未经同意不得转发私信或公开读者故事。
+
+正文完成后，除研究审稿清单外，还必须通过 persona-review-checklist.md。身份、资质、案例、服务能力不实，或医疗/政策承诺、商业关系未披露、隐私处理不当时，禁止进入草稿箱。
