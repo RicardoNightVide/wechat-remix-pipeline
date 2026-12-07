@@ -42,12 +42,12 @@ description: >-
 
 | 素材类型 | 用什么 | 说明 |
 | --- | --- | --- |
-| docx / pptx / xlsx / epub / 普通 HTML | `markitdown` | 纯 Python、秒级、无模型；`markitdown <文件> -o out.md` |
-| 复杂版式 PDF、扫描件、含表格图的 PDF | `docling` | 本机已装，模型已缓存，热启动约 7 秒/页 |
+| docx / pptx / xlsx / epub / 普通 HTML | 当前环境可用的文档解析工具（如 markitdown） | 先确认工具已安装、版本可用，再解析；不可用时改用豆包文件读取能力或其他已验证工具 |
+| 复杂版式 PDF、扫描件、含表格图的 PDF | 当前环境可用的 PDF/OCR 工具（如 Docling） | 先检查文本层、表格和图片；工具未安装或解析失败时如实记录，不假设模型已缓存 |
 | 公众号文章链接 | `fetch_article.py`（见 ①） | 保留 mmbiz 图片位置与下载 |
-| 抓取脚本失败的普通网页 | jina-reader 兜底 | 服务端渲染成 md，走本机代理：`curl -x http://127.0.0.1:7890 https://r.jina.ai/<原链接>`。**不本地安装**；内容会过第三方服务器，涉密/内部材料不要走这条 |
+| 抓取脚本失败的普通网页 | 当前可访问的浏览器/网页读取工具 | 先尝试豆包当前可用的网页读取能力；第三方解析服务仅在用户环境已配置、内容适合外发且可访问时作为可选项，不得写死代理、端口或服务地址 |
 
-markitdown 不处理 PDF（其 PDF 依赖在本机 Intel Mac 上编译不过，PDF 统一走 docling）。
+解析工具不是 Skill 的通用前置条件。不得假设用户已安装 Docling、已缓存模型或具备固定代理；每次运行记录实际工具和失败状态。
 
 **⓪.5 仿写适配度判定（开写前闸门，不可跳过）**
 
@@ -254,6 +254,9 @@ V2.0 不删除原有“抓文→适配度→拆解→核验→重画配图→HTM
 ## 编辑审稿闸门
 正文完成后读取 `references/writing-review-checklist.md`，输出 `review_report.md`。审查立意、论证结构、证据映射、研究局限、语言表达、账号专属风险。核心事实无来源、引用不支持论点、高风险事项未复核、虚构案例或侵权搬运时，禁止进入公众号草稿。
 
+## 修改闭环与最终版本闸门（必须执行）
+每次审稿后必须读取 `references/revision-control-and-acceptance.md`。为每条审查意见分配唯一 issue_id，写入 `issue_register.csv`；正文每次修改另存为 `draft_v2.md`、`draft_v3.md` 等，不覆盖旧版。标记“已修复”必须提供最终版本中的段落/句子定位和对应 claim_id（适用时）。完成修改后，必须重新读取最终版正文、论点矩阵、参考文献和全部审查意见，重新审稿；不得沿用旧版“通过”结论。任一 P0 阻断项未关闭，或最终版与审查报告不是同一版本，禁止进入草稿箱。
+
 ## 每篇文章交付目录新增
 - `source_analysis.md`
 - `claim_matrix.csv`
@@ -261,6 +264,8 @@ V2.0 不删除原有“抓文→适配度→拆解→核验→重画配图→HTM
 - `research_report.md`
 - `editorial_brief.md`
 - `review_report.md`
+- `issue_register.csv`：审查意见编号、严重级别、修复状态和最终定位
+- `final_acceptance.md`：绑定最终 draft 版本的复审结论
 
 原有抓文、图片、排版、草稿箱与发布确认安全闸门保持不变。
 
