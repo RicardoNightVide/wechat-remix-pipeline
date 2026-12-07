@@ -20,7 +20,7 @@ wechat-remix-pipeline/
 │   ├── topic-discovery.md             # 主动选题发现
 │   ├── senior-policy-verification.md  # 养老金/康养/适老化核验
 │   └── analytics-review.md            # 数据复盘口径
-└── scripts/
+│   ├── research-workflow-v2.1.md       # 深度研究与证据核验\n│   ├── deep-writing-system.md          # 深度文章写作方法\n│   ├── writing-review-checklist.md     # 编辑审稿清单\n│   └── mainland-network-compatibility.md # 大陆网络兼容策略\n└── scripts/
     ├── fetch_article.py
     ├── verify_refs.py
     ├── md2wechat_html.py
@@ -28,7 +28,7 @@ wechat-remix-pipeline/
     ├── verify_html.py
     ├── draft_admin.py
     ├── analytics_report.py
-    └── sample_metrics.csv
+    ├── init_research_run.py            # 初始化研究资料夹\n    └── sample_metrics.csv
 ```
 
 ## 安装
