@@ -10,6 +10,10 @@
 wechat-remix-pipeline/
 ├── SKILL.md
 ├── CHANGELOG-V2.md
+├── skills/
+│   └── xhs-langmu-image/
+│       ├── SKILL.md
+│       └── references/style-guide.md
 ├── references/
 │   ├── account-profile.md
 │   ├── account-profile-v2.md
@@ -57,6 +61,11 @@ wechat-remix-pipeline/
 - 主动选题、养老金/康养/适老化政策核验、数据复盘。
 - 保留抓文、适配度闸门、Crossref 元数据核对、图片处理、HTML 排版、自检、草稿管理。
 - 正式发布必须用户明确确认。
+
+## 图片风格拆分
+
+- 微信公众号配图：改为按文章内容选择摄影、编辑摄影、手绘插画、信息图或静物场景图；允许合理混搭，不再默认套用朗姆风。
+- 如需恢复朗姆风之前的公众号通用配图，调用 `doubao-creative-design` 的通用图像规则，不读取小红书专用风格文件。
 
 ## V2.1 深度研究与写作增强
 
