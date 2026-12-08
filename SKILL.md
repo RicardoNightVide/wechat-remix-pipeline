@@ -5,7 +5,7 @@ description: >-
   用户发送 mp.weixin.qq.com 文章链接并说「仿写/学习这篇/照着写一篇」，或要求
   「排版美化后推送到公众号草稿箱」时使用。开写前先判这篇是否值得仿（案例壁垒型不硬仿）；
   内含抓文、核文献、配图后处理、HTML 排版、草稿管理、推送前自检脚本；写作口径走
-  doubao-wechat-writing，公众号视觉走内容驱动的多风格规则；小红书视觉单独使用 xhs-langmu-image，推送走 doubao-wechat-writing 官方接口脚本。
+  doubao-wechat-writing，公众号视觉走内容驱动的多风格规则，推送走 doubao-wechat-writing 官方接口脚本。
 ---
 
 # 推文仿写流水线
