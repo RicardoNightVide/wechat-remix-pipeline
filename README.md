@@ -32,17 +32,17 @@ wechat-remix-pipeline/
 │   ├── persona-review-checklist.md
 │   └── wechat-image-style-routing.md
 ├── scripts/
-    ├── fetch_article.py
-    ├── verify_refs.py
-    ├── md2wechat_html.py
-    ├── img_prep.py
-    ├── verify_html.py
-    ├── draft_admin.py
-    ├── analytics_report.py
-    ├── rank_candidates.py
-    ├── sample_candidates.json
-    ├── init_research_run.py
-    └── sample_metrics.csv
+│   ├── fetch_article.py
+│   ├── verify_refs.py
+│   ├── md2wechat_html.py
+│   ├── img_prep.py
+│   ├── verify_html.py
+│   ├── draft_admin.py
+│   ├── analytics_report.py
+│   ├── rank_candidates.py
+│   ├── sample_candidates.json
+│   ├── init_research_run.py
+│   └── sample_metrics.csv
 └── tests/
     └── test_rank_candidates.py
 ```
