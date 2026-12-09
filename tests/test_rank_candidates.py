@@ -60,6 +60,21 @@ class RankCandidatesTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("scores must be an object", result.stderr)
 
+
+    def test_unhashable_source_tier_returns_validation_error(self):
+        data = json.loads(SAMPLE.read_text(encoding="utf-8"))
+        data[0]["source_tier"] = ["S2"]
+        result, _ = self.run_cli(data)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("source_tier must be S1/S2/S3", result.stderr)
+
+    def test_unhashable_spread_signal_returns_validation_error(self):
+        data = json.loads(SAMPLE.read_text(encoding="utf-8"))
+        data[0]["spread_signal"] = ["proxy"]
+        result, _ = self.run_cli(data)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("spread_signal must be measured/proxy/unknown", result.stderr)
+
     def test_duplicate_url_is_rejected(self):
         data = json.loads(SAMPLE.read_text(encoding="utf-8"))
         duplicate = dict(data[0])
