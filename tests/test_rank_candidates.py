@@ -44,6 +44,22 @@ class RankCandidatesTests(unittest.TestCase):
         self.assertIn("REJECT", content)
         self.assertIn("核心研究数据无法追溯", content)
 
+
+    def test_s3_is_lead_only_until_s1_s2_corroboration(self):
+        data = json.loads(SAMPLE.read_text(encoding="utf-8"))
+        data[0]["source_tier"] = "S3"
+        result, content = self.run_cli(data)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("HOLD", content)
+        self.assertIn("S3 is a discovery lead only", content)
+
+    def test_malformed_scores_returns_validation_error(self):
+        data = json.loads(SAMPLE.read_text(encoding="utf-8"))
+        data[0]["scores"] = None
+        result, _ = self.run_cli(data)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("scores must be an object", result.stderr)
+
     def test_duplicate_url_is_rejected(self):
         data = json.loads(SAMPLE.read_text(encoding="utf-8"))
         duplicate = dict(data[0])
