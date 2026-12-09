@@ -62,7 +62,7 @@ def validate(item: dict, index: int) -> list[str]:
             errors.append(f"candidate[{index}] missing {key}")
     if errors:
         return errors
-    if item["source_tier"] not in TIERS:
+    if not isinstance(item["source_tier"], str) or item["source_tier"] not in TIERS:
         errors.append(f"candidate[{index}] source_tier must be S1/S2/S3")
     if not isinstance(item["scores"], dict):
         errors.append(f"candidate[{index}] scores must be an object")
@@ -73,7 +73,7 @@ def validate(item: dict, index: int) -> list[str]:
     for key in ("title", "account_id"):
         if not isinstance(item[key], str) or not item[key].strip():
             errors.append(f"candidate[{index}] {key} must be a non-empty string")
-    if item["spread_signal"] not in SIGNALS:
+    if not isinstance(item["spread_signal"], str) or item["spread_signal"] not in SIGNALS:
         errors.append(f"candidate[{index}] spread_signal must be measured/proxy/unknown")
     if not isinstance(item["hard_blockers"], list):
         errors.append(f"candidate[{index}] hard_blockers must be an array")
