@@ -1,0 +1,27 @@
+[
+  {
+    "title": "示例：家长如何理解孩子的注意力问题",
+    "url": "https://example.org/parent-attention-guide",
+    "account_id": "youth_learning",
+    "source_tier": "S2",
+    "scores": {
+      "expertise": 4,
+      "attraction": 5,
+      "spread": 3,
+      "account_fit": 5,
+      "originality": 4,
+      "freshness": 3
+    },
+    "rationales": {
+      "expertise": "文章引用可追溯的教育研究，仍需回到论文原文核验",
+      "attraction": "对应家长常见困惑，标题承诺具体解释",
+      "spread": "无后台数据，基于家庭决策相关性作保守编辑判断",
+      "account_fit": "与青少年学习力和家庭教育定位一致",
+      "originality": "可补充机制解释和家庭可执行方法",
+      "freshness": "属于常青问题，不依赖短期热点"
+    },
+    "spread_signal": "proxy",
+    "spread_evidence": "未取得平台阅读/分享数据；代理信号为高频家庭问题，不能称为爆款",
+    "hard_blockers": []
+  }
+]
