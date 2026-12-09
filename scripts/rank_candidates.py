@@ -64,6 +64,15 @@ def validate(item: dict, index: int) -> list[str]:
         return errors
     if item["source_tier"] not in TIERS:
         errors.append(f"candidate[{index}] source_tier must be S1/S2/S3")
+    if not isinstance(item["scores"], dict):
+        errors.append(f"candidate[{index}] scores must be an object")
+        return errors
+    if not isinstance(item["rationales"], dict):
+        errors.append(f"candidate[{index}] rationales must be an object")
+        return errors
+    for key in ("title", "account_id"):
+        if not isinstance(item[key], str) or not item[key].strip():
+            errors.append(f"candidate[{index}] {key} must be a non-empty string")
     if item["spread_signal"] not in SIGNALS:
         errors.append(f"candidate[{index}] spread_signal must be measured/proxy/unknown")
     if not isinstance(item["hard_blockers"], list):
@@ -131,9 +140,9 @@ def main() -> int:
             status, reason = "REJECT", "duplicate URL/title"
         elif blockers:
             status, reason = "REJECT", "; ".join(str(x) for x in blockers)
-        elif item["source_tier"] == "S3" and item["scores"]["expertise"] >= 4:
-            # S3 can surface a topic, but cannot independently substantiate high expertise.
-            status, reason = "HOLD", "S3 source cannot independently substantiate expertise; find S1/S2 support"
+        elif item["source_tier"] == "S3":
+            # S3 can surface reader questions, but cannot independently substantiate core facts.
+            status, reason = "HOLD", "S3 is a discovery lead only; find S1/S2 sources before editorial selection"
         elif score >= 80:
             status, reason = "PRIORITY", "eligible for full-text review and primary-source verification"
         elif score >= 65:
