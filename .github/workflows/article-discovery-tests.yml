@@ -1,0 +1,31 @@
+name: Article discovery quality gate tests
+
+on:
+  push:
+    branches:
+      - main
+      - feat/article-discovery-quality-gate
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  python-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile Python scripts and tests
+        run: python -m compileall -q scripts tests
+      - name: Validate candidate sample JSON
+        run: python -m json.tool scripts/sample_candidates.json > /dev/null
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
